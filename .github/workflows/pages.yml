@@ -53,6 +53,9 @@ jobs:
             --emptyOutDir
           mv dist/pages/pages.html dist/pages/index.html
 
+      - name: Generate per-action pages, sitemap and fallbacks
+        run: node scripts/build-pages-static.mjs
+
       - name: Verify static Pages artifact
         run: |
           if [ ! -f dist/pages/index.html ]; then
@@ -84,7 +87,21 @@ jobs:
             head -20 dist/pages/index.html
             exit 1
           fi
+          for required in dist/pages/sitemap.xml dist/pages/404.html dist/pages/.nojekyll; do
+            if [ ! -f "$required" ]; then
+              echo "ERROR: $required was not generated"
+              exit 1
+            fi
+          done
+          PAGE_COUNT=$(find dist/pages/actions -name index.html | wc -l)
+          ACTION_COUNT=$(node -e "console.log(require('./src/data/actions.json').length)")
+          echo "Generated $PAGE_COUNT action pages for $ACTION_COUNT actions"
+          if [ "$PAGE_COUNT" -ne "$ACTION_COUNT" ]; then
+            echo "ERROR: expected one HTML page per action"
+            exit 1
+          fi
           head -3 dist/pages/index.html
+
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
