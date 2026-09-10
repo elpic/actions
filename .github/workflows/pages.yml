@@ -53,6 +53,9 @@ jobs:
             --emptyOutDir
           mv dist/pages/pages.html dist/pages/index.html
 
+      - name: Generate per-action pages, sitemap and fallbacks
+        run: node scripts/build-pages-static.mjs
+
       - name: Verify static Pages artifact
         run: |
           if [ ! -f dist/pages/index.html ]; then
