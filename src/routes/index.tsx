@@ -120,7 +120,7 @@ function ActionLink({
 }) {
   if (typeof window !== "undefined" && window.__ELPIC_STATIC_PAGES__) {
     return (
-      <a href={`/actions/actions/${slug}`} className={className}>
+      <a href={`/actions/actions/${slug}/`} className={className}>
         {children}
       </a>
     );
