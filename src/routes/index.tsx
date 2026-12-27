@@ -157,6 +157,7 @@ export function Landing() {
             href={REPO}
             target="_blank"
             rel="noreferrer"
+            aria-label="View elpic/actions on GitHub"
             className="inline-flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-sm font-medium transition-colors hover:bg-secondary"
           >
             <Github className="h-4 w-4" />
@@ -230,6 +231,7 @@ export function Landing() {
       {/* Features */}
       <section className="border-t border-border/60">
         <div className="mx-auto max-w-6xl px-6 py-20">
+          <h2 className="sr-only">Why use elpic/actions</h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {features.map((f) => (
               <div

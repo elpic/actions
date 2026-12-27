@@ -92,6 +92,7 @@ export function ActionDetail({ action }: { action: ActionDef }) {
             href={actionRepoUrl(action)}
             target="_blank"
             rel="noreferrer"
+            aria-label="View source on GitHub"
             className="inline-flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-sm font-medium transition-colors hover:bg-secondary"
           >
             <Github className="h-4 w-4" />
