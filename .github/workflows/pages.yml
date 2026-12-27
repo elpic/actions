@@ -53,6 +53,9 @@ jobs:
             --emptyOutDir
           mv dist/pages/pages.html dist/pages/index.html
 
+      - name: Build SSR renderer
+        run: ./node_modules/.bin/vite build --config vite.ssr.config.ts --base=${{ env.BASE_PATH }}/ --outDir dist/ssr --emptyOutDir
+
       - name: Generate per-action pages, sitemap and fallbacks
         run: node scripts/build-pages-static.mjs
 

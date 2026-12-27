@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "build:vercel": "vite build --config vite.pages.config.ts --base=/ --outDir dist/pages --emptyOutDir && mv dist/pages/pages.html dist/pages/index.html && node scripts/build-pages-static.mjs"
+    "build:vercel": "vite build --config vite.pages.config.ts --base=/ --outDir dist/pages --emptyOutDir && mv dist/pages/pages.html dist/pages/index.html && vite build --config vite.ssr.config.ts && node scripts/build-pages-static.mjs"
   },
   "dependencies": {
     "@cloudflare/vite-plugin": "^1.25.5",

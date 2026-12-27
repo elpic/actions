@@ -16,7 +16,7 @@
  */
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
@@ -31,6 +31,12 @@ if (!existsSync(shellPath)) {
 
 const actions = JSON.parse(readFileSync(join(ROOT, "src", "data", "actions.json"), "utf8"));
 const shell = readFileSync(shellPath, "utf8");
+const ssrPath = join(ROOT, "dist", "ssr", "render-static.mjs");
+if (!existsSync(ssrPath)) {
+  console.error(`ERROR: ${ssrPath} not found. Run vite build --config vite.ssr.config.ts first.`);
+  process.exit(1);
+}
+const { renderHome, renderAction } = await import(pathToFileURL(ssrPath).href);
 
 const esc = (s) =>
   String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -130,7 +136,8 @@ function pageFor(action) {
       `$1${esc(desc)}$2`,
     )
     .replace(/(<link\s+rel="canonical"\s+href=")[\s\S]*?(")/, `$1${esc(url)}$2`)
-    .replace("</head>", `${jsonLd(actionJsonLd(action, url))}</head>`);
+    .replace("</head>", `${jsonLd(actionJsonLd(action, url))}</head>`)
+    .replace('<div id="root"></div>', `<div id="root">${renderAction(action.slug)}</div>`);
 }
 
 for (const action of actions) {
@@ -144,7 +151,8 @@ const homeUrl = `${SITE_URL}/`;
 const home = shell
   .replace(/(<meta\s+property="og:url"\s+content=")[\s\S]*?(")/, `$1${esc(homeUrl)}$2`)
   .replace(/(<link\s+rel="canonical"\s+href=")[\s\S]*?(")/, `$1${esc(homeUrl)}$2`)
-  .replace("</head>", `${jsonLd(siteJsonLd())}</head>`);
+  .replace("</head>", `${jsonLd(siteJsonLd())}</head>`)
+  .replace('<div id="root"></div>', `<div id="root">${renderHome()}</div>`);
 writeFileSync(shellPath, home);
 
 const entries = [

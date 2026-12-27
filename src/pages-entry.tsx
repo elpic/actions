@@ -1,5 +1,5 @@
 import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
 
 import { Landing } from "./routes/index";
 import { ActionDetail } from "./components/ActionDetail";
@@ -21,4 +21,10 @@ function pickView() {
   return action ? <ActionDetail action={action} /> : <Landing />;
 }
 
-createRoot(document.getElementById("root")!).render(<StrictMode>{pickView()}</StrictMode>);
+const container = document.getElementById("root")!;
+const app = <StrictMode>{pickView()}</StrictMode>;
+if (container.hasChildNodes()) {
+  hydrateRoot(container, app);
+} else {
+  createRoot(container).render(app);
+}
