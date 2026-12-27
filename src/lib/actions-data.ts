@@ -32,7 +32,10 @@ export function actionsByCategory(): Record<string, ActionDef[]> {
 }
 
 export const REPO_URL = "https://github.com/elpic/actions";
-export const SITE_URL = "https://elpic.github.io/actions";
+export const SITE_URL =
+  (import.meta.env.VITE_SITE_URL as string | undefined)?.replace(/\/$/, "") ||
+  "https://elpic-actions.vercel.app";
+export const BASE_PATH = (import.meta.env.BASE_URL || "/").replace(/\/$/, "");
 
 export function actionRepoUrl(a: ActionDef): string {
   return `${REPO_URL}/tree/main/${a.path}`;

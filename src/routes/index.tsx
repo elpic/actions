@@ -14,7 +14,7 @@ import {
   Zap,
   Layers,
 } from "lucide-react";
-import { ACTIONS } from "@/lib/actions-data";
+import { ACTIONS, BASE_PATH, SITE_URL } from "@/lib/actions-data";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -32,7 +32,7 @@ export const Route = createFileRoute("/")({
           "Composite GitHub Actions for integration, release, and delivery. Reference them from your workflow in a single line.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://elpic.github.io/actions/" },
+      { property: "og:url", content: `${SITE_URL}/` },
       { name: "twitter:title", content: "elpic/actions - Reusable GitHub Actions" },
       {
         name: "twitter:description",
@@ -41,7 +41,7 @@ export const Route = createFileRoute("/")({
       },
     ],
     links: [
-      { rel: "canonical", href: "https://elpic.github.io/actions/" },
+      { rel: "canonical", href: `${SITE_URL}/` },
     ],
   }),
   component: Landing,
@@ -120,7 +120,7 @@ function ActionLink({
 }) {
   if (typeof window !== "undefined" && window.__ELPIC_STATIC_PAGES__) {
     return (
-      <a href={`/actions/actions/${slug}/`} className={className}>
+      <a href={`${BASE_PATH}/actions/${slug}/`} className={className}>
         {children}
       </a>
     );

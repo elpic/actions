@@ -20,7 +20,7 @@ import { fileURLToPath } from "node:url";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
 const OUT = join(ROOT, "dist", "pages");
-const SITE_URL = "https://elpic.github.io/actions";
+const SITE_URL = (process.env.VITE_SITE_URL || process.env.SITE_URL || "https://elpic-actions.vercel.app").replace(/\/$/, "");
 
 const shellPath = join(OUT, "index.html");
 if (!existsSync(shellPath)) {
@@ -72,10 +72,17 @@ for (const action of actions) {
   writeFileSync(join(dir, "index.html"), pageFor(action));
 }
 
+// Point the homepage metadata at the deploy domain too.
+const homeUrl = `${SITE_URL}/`;
+const home = shell
+  .replace(/(<meta\s+property="og:url"\s+content=")[\s\S]*?(")/, `$1${esc(homeUrl)}$2`)
+  .replace(/(<link\s+rel="canonical"\s+href=")[\s\S]*?(")/, `$1${esc(homeUrl)}$2`);
+writeFileSync(shellPath, home);
+
 const entries = [
   { path: "/", changefreq: "weekly", priority: "1.0" },
   ...actions.map((a) => ({
-    path: `/actions/${a.slug}`,
+    path: `/actions/${a.slug}/`,
     changefreq: "monthly",
     priority: "0.7",
   })),
@@ -91,7 +98,7 @@ const sitemap =
   `\n</urlset>\n`;
 writeFileSync(join(OUT, "sitemap.xml"), sitemap);
 
-writeFileSync(join(OUT, "404.html"), shell);
+writeFileSync(join(OUT, "404.html"), home);
 writeFileSync(join(OUT, ".nojekyll"), "");
 
 console.log(

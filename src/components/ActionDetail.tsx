@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Github, Terminal, Check, Minus } from "lucide-react";
 import {
   ACTIONS,
+  BASE_PATH,
   REPO_URL,
   actionRepoUrl,
   type ActionDef,
@@ -16,7 +17,7 @@ function isStatic() {
 function HomeLink({ className, children }: { className?: string; children: React.ReactNode }) {
   if (isStatic()) {
     return (
-      <a href="/actions/" className={className}>
+      <a href={`${BASE_PATH}/`} className={className}>
         {children}
       </a>
     );
@@ -39,7 +40,7 @@ function SlugLink({
 }) {
   if (isStatic()) {
     return (
-      <a href={`/actions/actions/${slug}/`} className={className}>
+      <a href={`${BASE_PATH}/actions/${slug}/`} className={className}>
         {children}
       </a>
     );

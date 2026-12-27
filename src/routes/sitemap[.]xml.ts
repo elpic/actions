@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
-import { ACTIONS } from "@/lib/actions-data";
+import { ACTIONS, SITE_URL } from "@/lib/actions-data";
 
-const BASE_URL = "https://elpic.github.io/actions";
+const BASE_URL = SITE_URL;
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
@@ -11,7 +11,7 @@ export const Route = createFileRoute("/sitemap.xml")({
         const entries = [
           { path: "/", changefreq: "weekly", priority: "1.0" },
           ...ACTIONS.map((a) => ({
-            path: `/actions/${a.slug}`,
+            path: `/actions/${a.slug}/`,
             changefreq: "monthly",
             priority: "0.7",
           })),
