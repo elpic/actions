@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://elpic.github.io/actions/sitemap.xml
+# LLM documentation: https://elpic.github.io/actions/llms.txt

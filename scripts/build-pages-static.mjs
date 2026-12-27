@@ -7,6 +7,7 @@
  *   - writes dist/pages/actions/<slug>/index.html for every action, with
  *     per-page <title>/description/canonical/OG metadata
  *   - writes sitemap.xml (the SSR route is not available on Pages)
+ *   - writes llms.txt and llms-full.txt for LLM crawlers
  *   - writes 404.html as a client-side fallback
  *   - writes .nojekyll so GitHub Pages serves every asset as-is
  *
@@ -98,9 +99,133 @@ const sitemap =
   `\n</urlset>\n`;
 writeFileSync(join(OUT, "sitemap.xml"), sitemap);
 
+
+// ── LLM documentation ────────────────────────────────────────────────
+const categoryOrder = ["integration", "delivery", "utilities", "github"];
+const categoryTitles = {
+  integration: "Integration",
+  delivery: "Delivery",
+  utilities: "Utilities",
+  github: "GitHub",
+};
+const actionsByCat = new Map();
+for (const action of actions) {
+  if (!actionsByCat.has(action.category)) actionsByCat.set(action.category, []);
+  actionsByCat.get(action.category).push(action);
+}
+for (const list of actionsByCat.values()) {
+  list.sort((a, b) => a.name.localeCompare(b.name));
+}
+const orderedCategories = [
+  ...categoryOrder.filter((c) => actionsByCat.has(c)),
+  ...[...actionsByCat.keys()].filter((c) => !categoryOrder.includes(c)),
+];
+const dot = (s) => {
+  const t = String(s || "").trim();
+  return t.endsWith(".") ? t : `${t}.`;
+};
+
+const llms = [
+  "# elpic/actions",
+  "",
+  `> A curated collection of ${actions.length} composite GitHub Actions for integration, delivery, and repository automation. Reference any action in a workflow with a single \`uses:\` line.`,
+  "",
+  `This is the catalog site for the open-source [elpic/actions](https://github.com/elpic/actions) repository. Every action page lists its inputs and a ready-to-paste workflow snippet. Canonical URL: ${SITE_URL}/`,
+  "",
+  "## Actions",
+  "",
+  ...orderedCategories.flatMap((cat) => [
+    `### ${categoryTitles[cat] || cat}`,
+    "",
+    ...actionsByCat.get(cat).map(
+      (a) => `- [${a.name}](${SITE_URL}/actions/${a.slug}/): ${dot(a.description)}`,
+    ),
+    "",
+  ]),
+  "## Resources",
+  "",
+  "- [GitHub repository](https://github.com/elpic/actions): Source for every action, release tags, and examples.",
+  "- [Releases](https://github.com/elpic/actions/releases): Versioned releases.",
+  "- [Templates](https://elpic.github.io/templates/): Blueprint templates that wire these actions into CI/CD workflows.",
+  `- [Full documentation for LLMs](${SITE_URL}/llms-full.txt): Every action's inputs and usage snippet in one Markdown file.`,
+  "",
+].join("\n");
+writeFileSync(join(OUT, "llms.txt"), llms);
+
+const mdEscape = (s) => String(s ?? "").replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
+const formatDefault = (v) => {
+  if (v === null || v === undefined || v === "") return "—";
+  return `\`${String(v).replace(/\`/g, "\\`")}\``;
+};
+
+function llmsFullAction(action) {
+  const ref = `elpic/actions/${action.path}@v2`;
+  const required = action.inputs.filter((i) => i.required).slice(0, 3);
+  const usage = [
+    "```yaml",
+    "jobs:",
+    `  ${action.path.split("/").pop()}:`,
+    "    runs-on: ubuntu-latest",
+    "    steps:",
+    `      - uses: ${ref}`,
+    ...(required.length
+      ? [
+          "        with:",
+          ...required.map((i) => `          ${i.name}: ${i.default ?? "<value>"}`),
+        ]
+      : []),
+    "```",
+  ].join("\n");
+  const inputRows = action.inputs.length
+    ? [
+        "| Input | Required | Default | Description |",
+        "| --- | --- | --- | --- |",
+        ...action.inputs.map(
+          (i) =>
+            `| \`${mdEscape(i.name)}\` | ${i.required ? "yes" : "no"} | ${formatDefault(i.default)} | ${mdEscape(i.description)} |`,
+        ),
+      ]
+    : ["This action takes no inputs."];
+  return [
+    `## ${action.name}`,
+    "",
+    `- **Category:** ${action.category}${action.subcategory ? ` / ${action.subcategory}` : ""}`,
+    `- **Reference:** \`${ref}\``,
+    `- **Page:** ${SITE_URL}/actions/${action.slug}/`,
+    `- **Source:** https://github.com/elpic/actions/tree/main/${action.path}`,
+    "",
+    `> ${dot(action.description)}`,
+    "",
+    "### Inputs",
+    "",
+    ...inputRows,
+    "",
+    "### Usage",
+    "",
+    usage,
+    "",
+  ];
+}
+
+const llmsFull = [
+  "# elpic/actions — Full Documentation",
+  "",
+  `> Complete reference for the ${actions.length} composite GitHub Actions in elpic/actions. Each section lists the action reference, inputs, and a minimal workflow snippet.`,
+  "",
+  `Canonical site: ${SITE_URL}/`,
+  `GitHub repository: https://github.com/elpic/actions`,
+  "",
+  ...orderedCategories.flatMap((cat) => [
+    `# ${categoryTitles[cat] || cat}`,
+    "",
+    ...actionsByCat.get(cat).flatMap((a) => llmsFullAction(a)),
+  ]),
+].join("\n");
+writeFileSync(join(OUT, "llms-full.txt"), llmsFull);
+
 writeFileSync(join(OUT, "404.html"), home);
 writeFileSync(join(OUT, ".nojekyll"), "");
 
 console.log(
-  `Generated ${actions.length} action pages, sitemap.xml, 404.html and .nojekyll in dist/pages`,
+  `Generated ${actions.length} action pages, sitemap.xml, llms.txt, llms-full.txt, 404.html and .nojekyll in dist/pages`,
 );
