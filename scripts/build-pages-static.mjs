@@ -21,7 +21,11 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
 const OUT = join(ROOT, "dist", "pages");
-const SITE_URL = (process.env.VITE_SITE_URL || process.env.SITE_URL || "https://actions.getbp.dev").replace(/\/$/, "");
+const SITE_URL = (
+  process.env.VITE_SITE_URL ||
+  process.env.SITE_URL ||
+  "https://actions.getbp.dev"
+).replace(/\/$/, "");
 
 const shellPath = join(OUT, "index.html");
 if (!existsSync(shellPath)) {
@@ -36,17 +40,23 @@ if (!existsSync(ssrPath)) {
   console.error(`ERROR: ${ssrPath} not found. Run vite build --config vite.ssr.config.ts first.`);
   process.exit(1);
 }
-const { renderHome, renderAction } = await import(pathToFileURL(ssrPath).href);
+const { renderHome, renderAction, renderGuide, renderGuidesIndex, GUIDES, actionFaq } =
+  await import(pathToFileURL(ssrPath).href);
 
 const esc = (s) =>
-  String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 
 const jsonLd = (obj) =>
   `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, "\\u003c")}</script>`;
 
 function actionJsonLd(action, url) {
   const title = `${action.name} - elpic/actions`;
-  const desc = action.description || `The ${action.name} composite GitHub Action from elpic/actions.`;
+  const desc =
+    action.description || `The ${action.name} composite GitHub Action from elpic/actions.`;
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -71,12 +81,133 @@ function actionJsonLd(action, url) {
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
-          { "@type": "ListItem", position: 2, name: action.category, item: `${SITE_URL}/#categories` },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: action.category,
+            item: `${SITE_URL}/#categories`,
+          },
           { "@type": "ListItem", position: 3, name: action.name, item: url },
         ],
       },
+      {
+        "@type": "FAQPage",
+        mainEntity: actionFaq(action).map((item) => ({
+          "@type": "Question",
+          name: item.q,
+          acceptedAnswer: { "@type": "Answer", text: item.a },
+        })),
+      },
     ],
   };
+}
+
+function guideJsonLd(guide, url) {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        headline: guide.metaTitle,
+        description: guide.description,
+        url,
+        mainEntityOfPage: url,
+        dateModified: guide.updated,
+        isPartOf: { "@type": "WebSite", name: "elpic/actions", url: `${SITE_URL}/` },
+        author: { "@type": "Organization", name: "elpic", url: "https://github.com/elpic" },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+          { "@type": "ListItem", position: 2, name: "Guides", item: `${SITE_URL}/guides/` },
+          { "@type": "ListItem", position: 3, name: guide.title, item: url },
+        ],
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: guide.faq.map((item) => ({
+          "@type": "Question",
+          name: item.q,
+          acceptedAnswer: { "@type": "Answer", text: item.a },
+        })),
+      },
+    ],
+  };
+}
+
+function guidesIndexJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        name: "GitHub Actions guides",
+        url: `${SITE_URL}/guides/`,
+        description:
+          "End-to-end GitHub Actions guides for Go CI, Python CI, and Docker image publishing with elpic/actions.",
+        isPartOf: { "@type": "WebSite", name: "elpic/actions", url: `${SITE_URL}/` },
+      },
+      {
+        "@type": "ItemList",
+        name: "elpic/actions guides",
+        numberOfItems: GUIDES.length,
+        itemListElement: GUIDES.map((g, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          url: `${SITE_URL}/guides/${g.slug}/`,
+          name: g.title,
+        })),
+      },
+    ],
+  };
+}
+
+function guidePage(guide) {
+  const url = `${SITE_URL}/guides/${guide.slug}/`;
+  return shell
+    .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(guide.metaTitle)}</title>`)
+    .replace(/(<meta\s+name="description"\s+content=")[\s\S]*?(")/, `$1${esc(guide.description)}$2`)
+    .replace(/(<meta\s+property="og:title"\s+content=")[\s\S]*?(")/, `$1${esc(guide.metaTitle)}$2`)
+    .replace(
+      /(<meta\s+property="og:description"\s+content=")[\s\S]*?(")/,
+      `$1${esc(guide.description)}$2`,
+    )
+    .replace(/(<meta\s+property="og:url"\s+content=")[\s\S]*?(")/, `$1${esc(url)}$2`)
+    .replace(/(<meta\s+property="og:type"\s+content=")[\s\S]*?(")/, `$1article$2`)
+    .replace(/(<meta\s+name="twitter:title"\s+content=")[\s\S]*?(")/, `$1${esc(guide.metaTitle)}$2`)
+    .replace(
+      /(<meta\s+name="twitter:description"\s+content=")[\s\S]*?(")/,
+      `$1${esc(guide.description)}$2`,
+    )
+    .replace(/(<link\s+rel="canonical"\s+href=")[\s\S]*?(")/, `$1${esc(url)}$2`)
+    .replace("</head>", `${jsonLd(guideJsonLd(guide, url))}</head>`)
+    .replace('<div id="root"></div>', `<div id="root">${renderGuide(guide.slug)}</div>`);
+}
+
+function guidesIndexPage() {
+  const url = `${SITE_URL}/guides/`;
+  const title = "GitHub Actions guides — elpic/actions";
+  const description =
+    "End-to-end GitHub Actions guides: Go CI, Python CI, and Docker image publishing with reusable elpic/actions composite steps.";
+  return shell
+    .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`)
+    .replace(/(<meta\s+name="description"\s+content=")[\s\S]*?(")/, `$1${esc(description)}$2`)
+    .replace(/(<meta\s+property="og:title"\s+content=")[\s\S]*?(")/, `$1${esc(title)}$2`)
+    .replace(
+      /(<meta\s+property="og:description"\s+content=")[\s\S]*?(")/,
+      `$1${esc(description)}$2`,
+    )
+    .replace(/(<meta\s+property="og:url"\s+content=")[\s\S]*?(")/, `$1${esc(url)}$2`)
+    .replace(/(<meta\s+property="og:type"\s+content=")[\s\S]*?(")/, `$1website$2`)
+    .replace(/(<meta\s+name="twitter:title"\s+content=")[\s\S]*?(")/, `$1${esc(title)}$2`)
+    .replace(
+      /(<meta\s+name="twitter:description"\s+content=")[\s\S]*?(")/,
+      `$1${esc(description)}$2`,
+    )
+    .replace(/(<link\s+rel="canonical"\s+href=")[\s\S]*?(")/, `$1${esc(url)}$2`)
+    .replace("</head>", `${jsonLd(guidesIndexJsonLd())}</head>`)
+    .replace('<div id="root"></div>', `<div id="root">${renderGuidesIndex()}</div>`);
 }
 
 function siteJsonLd() {
@@ -108,33 +239,19 @@ function siteJsonLd() {
 
 function pageFor(action) {
   const title = `${action.name} - elpic/actions`;
-  const desc = action.description || `The ${action.name} composite GitHub Action from elpic/actions.`;
+  const desc =
+    action.description || `The ${action.name} composite GitHub Action from elpic/actions.`;
   const url = `${SITE_URL}/actions/${action.slug}/`;
 
   return shell
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`)
-    .replace(
-      /(<meta\s+name="description"\s+content=")[\s\S]*?(")/,
-      `$1${esc(desc)}$2`,
-    )
-    .replace(
-      /(<meta\s+property="og:title"\s+content=")[\s\S]*?(")/,
-      `$1${esc(title)}$2`,
-    )
-    .replace(
-      /(<meta\s+property="og:description"\s+content=")[\s\S]*?(")/,
-      `$1${esc(desc)}$2`,
-    )
+    .replace(/(<meta\s+name="description"\s+content=")[\s\S]*?(")/, `$1${esc(desc)}$2`)
+    .replace(/(<meta\s+property="og:title"\s+content=")[\s\S]*?(")/, `$1${esc(title)}$2`)
+    .replace(/(<meta\s+property="og:description"\s+content=")[\s\S]*?(")/, `$1${esc(desc)}$2`)
     .replace(/(<meta\s+property="og:url"\s+content=")[\s\S]*?(")/, `$1${esc(url)}$2`)
     .replace(/(<meta\s+property="og:type"\s+content=")[\s\S]*?(")/, `$1article$2`)
-    .replace(
-      /(<meta\s+name="twitter:title"\s+content=")[\s\S]*?(")/,
-      `$1${esc(title)}$2`,
-    )
-    .replace(
-      /(<meta\s+name="twitter:description"\s+content=")[\s\S]*?(")/,
-      `$1${esc(desc)}$2`,
-    )
+    .replace(/(<meta\s+name="twitter:title"\s+content=")[\s\S]*?(")/, `$1${esc(title)}$2`)
+    .replace(/(<meta\s+name="twitter:description"\s+content=")[\s\S]*?(")/, `$1${esc(desc)}$2`)
     .replace(/(<link\s+rel="canonical"\s+href=")[\s\S]*?(")/, `$1${esc(url)}$2`)
     .replace("</head>", `${jsonLd(actionJsonLd(action, url))}</head>`)
     .replace('<div id="root"></div>', `<div id="root">${renderAction(action.slug)}</div>`);
@@ -145,6 +262,14 @@ for (const action of actions) {
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, "index.html"), pageFor(action));
 }
+
+for (const guide of GUIDES) {
+  const dir = join(OUT, "guides", guide.slug);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "index.html"), guidePage(guide));
+}
+mkdirSync(join(OUT, "guides"), { recursive: true });
+writeFileSync(join(OUT, "guides", "index.html"), guidesIndexPage());
 
 // Point the homepage metadata at the deploy domain too.
 const homeUrl = `${SITE_URL}/`;
@@ -157,6 +282,12 @@ writeFileSync(shellPath, home);
 
 const entries = [
   { path: "/", changefreq: "weekly", priority: "1.0" },
+  { path: "/guides/", changefreq: "monthly", priority: "0.8" },
+  ...GUIDES.map((g) => ({
+    path: `/guides/${g.slug}/`,
+    changefreq: "monthly",
+    priority: "0.8",
+  })),
   ...actions.map((a) => ({
     path: `/actions/${a.slug}/`,
     changefreq: "monthly",
@@ -173,7 +304,6 @@ const sitemap =
     .join("\n") +
   `\n</urlset>\n`;
 writeFileSync(join(OUT, "sitemap.xml"), sitemap);
-
 
 // ── LLM documentation ────────────────────────────────────────────────
 const categoryOrder = ["integration", "delivery", "utilities", "github"];
@@ -212,11 +342,16 @@ const llms = [
   ...orderedCategories.flatMap((cat) => [
     `### ${categoryTitles[cat] || cat}`,
     "",
-    ...actionsByCat.get(cat).map(
-      (a) => `- [${a.name}](${SITE_URL}/actions/${a.slug}/): ${dot(a.description)}`,
-    ),
+    ...actionsByCat
+      .get(cat)
+      .map((a) => `- [${a.name}](${SITE_URL}/actions/${a.slug}/): ${dot(a.description)}`),
     "",
   ]),
+  "## Guides",
+  "",
+  `- [Guides index](${SITE_URL}/guides/): End-to-end GitHub Actions workflows built from these actions.`,
+  ...GUIDES.map((g) => `- [${g.title}](${SITE_URL}/guides/${g.slug}/): ${dot(g.description)}`),
+  "",
   "## Resources",
   "",
   "- [GitHub repository](https://github.com/elpic/actions): Source for every action, release tags, and examples.",
@@ -227,7 +362,10 @@ const llms = [
 ].join("\n");
 writeFileSync(join(OUT, "llms.txt"), llms);
 
-const mdEscape = (s) => String(s ?? "").replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
+const mdEscape = (s) =>
+  String(s ?? "")
+    .replace(/\|/g, "\\|")
+    .replace(/\r?\n/g, " ");
 const formatDefault = (v) => {
   if (v === null || v === undefined || v === "") return "—";
   return `\`${String(v).replace(/\`/g, "\\`")}\``;
@@ -244,10 +382,7 @@ function llmsFullAction(action) {
     "    steps:",
     `      - uses: ${ref}`,
     ...(required.length
-      ? [
-          "        with:",
-          ...required.map((i) => `          ${i.name}: ${i.default ?? "<value>"}`),
-        ]
+      ? ["        with:", ...required.map((i) => `          ${i.name}: ${i.default ?? "<value>"}`)]
       : []),
     "```",
   ].join("\n");
@@ -302,5 +437,5 @@ writeFileSync(join(OUT, "404.html"), home);
 writeFileSync(join(OUT, ".nojekyll"), "");
 
 console.log(
-  `Generated ${actions.length} action pages, sitemap.xml, llms.txt, llms-full.txt, 404.html and .nojekyll in dist/pages`,
+  `Generated ${actions.length} action pages, ${GUIDES.length} guides, sitemap.xml, llms.txt, llms-full.txt, 404.html and .nojekyll in dist/pages`,
 );

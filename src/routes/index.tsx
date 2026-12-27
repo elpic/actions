@@ -15,6 +15,7 @@ import {
   Layers,
 } from "lucide-react";
 import { ACTIONS, BASE_PATH, SITE_URL } from "@/lib/actions-data";
+import { GUIDES } from "@/data/guides";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -36,13 +37,10 @@ export const Route = createFileRoute("/")({
       { name: "twitter:title", content: "elpic/actions - Reusable GitHub Actions" },
       {
         name: "twitter:description",
-        content:
-          "Composite GitHub Actions for integration, release, and delivery.",
+        content: "Composite GitHub Actions for integration, release, and delivery.",
       },
     ],
-    links: [
-      { rel: "canonical", href: `${SITE_URL}/` },
-    ],
+    links: [{ rel: "canonical", href: `${SITE_URL}/` }],
   }),
   component: Landing,
 });
@@ -148,10 +146,21 @@ export function Landing() {
             <span className="text-foreground">actions</span>
           </a>
           <nav className="hidden items-center gap-7 text-sm text-muted-foreground md:flex">
-            <a href="#categories" className="transition-colors hover:text-foreground">Categories</a>
-            <a href="#usage" className="transition-colors hover:text-foreground">Usage</a>
-            <a href="#versioning" className="transition-colors hover:text-foreground">Versioning</a>
-            <a href="#templates" className="transition-colors hover:text-foreground">Templates</a>
+            <a href="#categories" className="transition-colors hover:text-foreground">
+              Categories
+            </a>
+            <a href="#guides" className="transition-colors hover:text-foreground">
+              Guides
+            </a>
+            <a href="#usage" className="transition-colors hover:text-foreground">
+              Usage
+            </a>
+            <a href="#versioning" className="transition-colors hover:text-foreground">
+              Versioning
+            </a>
+            <a href="#templates" className="transition-colors hover:text-foreground">
+              Templates
+            </a>
           </nav>
           <a
             href={REPO}
@@ -181,9 +190,8 @@ export function Landing() {
               <span className="text-gradient">composed for real pipelines.</span>
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-pretty text-lg text-muted-foreground">
-              A curated set of composite actions for integration, release, and repo
-              automation. Reference them from your workflow in a single line.
-              No bash scaffolding, no glue code.
+              A curated set of composite actions for integration, release, and repo automation.
+              Reference them from your workflow in a single line. No bash scaffolding, no glue code.
             </p>
             <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
               <a
@@ -215,13 +223,16 @@ export function Landing() {
                 </span>
               </div>
               <pre className="overflow-x-auto px-5 py-4 font-mono text-[13px] leading-relaxed">
-                <code dangerouslySetInnerHTML={{ __html:
-                  '<span class="text-muted-foreground">jobs:</span>\n' +
-                  '  <span class="text-foreground">test:</span>\n' +
-                  '    <span class="text-muted-foreground">runs-on:</span> <span class="text-accent">ubuntu-latest</span>\n' +
-                  '    <span class="text-muted-foreground">steps:</span>\n' +
-                  '      <span class="text-muted-foreground">-</span> <span class="text-muted-foreground">uses:</span> <span class="text-primary">elpic/actions/integration/go/test@v1</span>'
-                }} />
+                <code
+                  dangerouslySetInnerHTML={{
+                    __html:
+                      '<span class="text-muted-foreground">jobs:</span>\n' +
+                      '  <span class="text-foreground">test:</span>\n' +
+                      '    <span class="text-muted-foreground">runs-on:</span> <span class="text-accent">ubuntu-latest</span>\n' +
+                      '    <span class="text-muted-foreground">steps:</span>\n' +
+                      '      <span class="text-muted-foreground">-</span> <span class="text-muted-foreground">uses:</span> <span class="text-primary">elpic/actions/integration/go/test@v1</span>',
+                  }}
+                />
               </pre>
             </div>
           </div>
@@ -284,7 +295,8 @@ export function Landing() {
                     </div>
                     <div>
                       <h3 className="font-mono text-lg font-semibold">
-                        {cat.name}<span className="text-muted-foreground">/</span>
+                        {cat.name}
+                        <span className="text-muted-foreground">/</span>
                       </h3>
                       <p className="text-sm text-muted-foreground">{cat.blurb}</p>
                     </div>
@@ -316,14 +328,60 @@ export function Landing() {
         </div>
       </section>
 
+      {/* Guides */}
+      <section id="guides" className="border-t border-border/60">
+        <div className="mx-auto max-w-6xl px-6 py-20">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div className="max-w-2xl">
+              <p className="font-mono text-xs uppercase tracking-widest text-primary">/ guides</p>
+              <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+                End-to-end workflows, not just snippets.
+              </h2>
+              <p className="mt-4 text-muted-foreground">
+                Complete GitHub Actions pipelines that put these composite steps together, with the
+                inputs and task configuration each one expects.
+              </p>
+            </div>
+            <a
+              href={`${BASE_PATH}/guides/`}
+              className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              All guides <ArrowRight className="h-4 w-4" />
+            </a>
+          </div>
+
+          <div className="mt-10 grid gap-4 md:grid-cols-3">
+            {GUIDES.map((guide) => (
+              <a
+                key={guide.slug}
+                href={`${BASE_PATH}/guides/${guide.slug}/`}
+                className="group flex flex-col rounded-xl border border-border bg-card p-6 transition-colors hover:border-primary/40"
+              >
+                <span className="font-mono text-xs uppercase tracking-widest text-primary">
+                  guide
+                </span>
+                <h3 className="mt-3 text-lg font-semibold leading-snug tracking-tight text-foreground">
+                  {guide.title}
+                </h3>
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">
+                  {guide.description}
+                </p>
+                <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-foreground">
+                  Read guide
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                </span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Usage */}
       <section id="usage" className="border-t border-border/60">
         <div className="mx-auto max-w-6xl px-6 py-20">
           <div className="grid items-start gap-10 lg:grid-cols-2">
             <div>
-              <p className="font-mono text-xs uppercase tracking-widest text-primary">
-                / usage
-              </p>
+              <p className="font-mono text-xs uppercase tracking-widest text-primary">/ usage</p>
               <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
                 Reference an action. That&apos;s the whole setup.
               </h2>
@@ -332,9 +390,12 @@ export function Landing() {
                 <code className="rounded bg-secondary px-1.5 py-0.5 font-mono text-sm">
                   action.yml
                 </code>
-                . You control <code className="rounded bg-secondary px-1.5 py-0.5 font-mono text-sm">runs-on</code>,
-                triggers, and job dependencies. Each action handles its own
-                checkout and tooling setup internally.
+                . You control{" "}
+                <code className="rounded bg-secondary px-1.5 py-0.5 font-mono text-sm">
+                  runs-on
+                </code>
+                , triggers, and job dependencies. Each action handles its own checkout and tooling
+                setup internally.
               </p>
               <ul className="mt-6 space-y-3 text-sm">
                 {[
@@ -358,24 +419,27 @@ export function Landing() {
                 </span>
               </div>
               <pre className="overflow-x-auto px-5 py-5 font-mono text-[13px] leading-relaxed">
-                <code dangerouslySetInnerHTML={{ __html:
-                  '<span class="text-muted-foreground">name:</span> <span class="text-accent">PR</span>\n' +
-                  '<span class="text-muted-foreground">on:</span> [<span class="text-accent">pull_request</span>]\n' +
-                  '\n' +
-                  '<span class="text-muted-foreground">jobs:</span>\n' +
-                  '  <span class="text-foreground">lint:</span>\n' +
-                  '    <span class="text-muted-foreground">runs-on:</span> <span class="text-accent">ubuntu-latest</span>\n' +
-                  '    <span class="text-muted-foreground">steps:</span>\n' +
-                  '      <span class="text-muted-foreground">-</span> <span class="text-muted-foreground">uses:</span> <span class="text-primary">elpic/actions/integration/python/lint@v1</span>\n' +
-                  '  <span class="text-foreground">test:</span>\n' +
-                  '    <span class="text-muted-foreground">runs-on:</span> <span class="text-accent">ubuntu-latest</span>\n' +
-                  '    <span class="text-muted-foreground">steps:</span>\n' +
-                  '      <span class="text-muted-foreground">-</span> <span class="text-muted-foreground">uses:</span> <span class="text-primary">elpic/actions/integration/python/test@v1</span>\n' +
-                  '  <span class="text-foreground">security:</span>\n' +
-                  '    <span class="text-muted-foreground">runs-on:</span> <span class="text-accent">ubuntu-latest</span>\n' +
-                  '    <span class="text-muted-foreground">steps:</span>\n' +
-                  '      <span class="text-muted-foreground">-</span> <span class="text-muted-foreground">uses:</span> <span class="text-primary">elpic/actions/integration/python/security@v1</span>'
-                }} />
+                <code
+                  dangerouslySetInnerHTML={{
+                    __html:
+                      '<span class="text-muted-foreground">name:</span> <span class="text-accent">PR</span>\n' +
+                      '<span class="text-muted-foreground">on:</span> [<span class="text-accent">pull_request</span>]\n' +
+                      "\n" +
+                      '<span class="text-muted-foreground">jobs:</span>\n' +
+                      '  <span class="text-foreground">lint:</span>\n' +
+                      '    <span class="text-muted-foreground">runs-on:</span> <span class="text-accent">ubuntu-latest</span>\n' +
+                      '    <span class="text-muted-foreground">steps:</span>\n' +
+                      '      <span class="text-muted-foreground">-</span> <span class="text-muted-foreground">uses:</span> <span class="text-primary">elpic/actions/integration/python/lint@v1</span>\n' +
+                      '  <span class="text-foreground">test:</span>\n' +
+                      '    <span class="text-muted-foreground">runs-on:</span> <span class="text-accent">ubuntu-latest</span>\n' +
+                      '    <span class="text-muted-foreground">steps:</span>\n' +
+                      '      <span class="text-muted-foreground">-</span> <span class="text-muted-foreground">uses:</span> <span class="text-primary">elpic/actions/integration/python/test@v1</span>\n' +
+                      '  <span class="text-foreground">security:</span>\n' +
+                      '    <span class="text-muted-foreground">runs-on:</span> <span class="text-accent">ubuntu-latest</span>\n' +
+                      '    <span class="text-muted-foreground">steps:</span>\n' +
+                      '      <span class="text-muted-foreground">-</span> <span class="text-muted-foreground">uses:</span> <span class="text-primary">elpic/actions/integration/python/security@v1</span>',
+                  }}
+                />
               </pre>
             </div>
           </div>
@@ -385,17 +449,27 @@ export function Landing() {
       {/* Versioning */}
       <section id="versioning" className="border-t border-border/60">
         <div className="mx-auto max-w-6xl px-6 py-20">
-          <p className="font-mono text-xs uppercase tracking-widest text-primary">
-            / versioning
-          </p>
+          <p className="font-mono text-xs uppercase tracking-widest text-primary">/ versioning</p>
           <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
             Pin to the precision you need.
           </h2>
           <div className="mt-10 grid gap-4 md:grid-cols-3">
             {[
-              { tag: "v1", label: "Floating major", desc: "Latest v1.x release. Moves forward with non-breaking changes." },
-              { tag: "v1.2", label: "Floating minor", desc: "Latest v1.2.x patch. Bug fixes only inside this minor line." },
-              { tag: "v1.2.3", label: "Immutable", desc: "Exact point-in-time release. Never moves. Maximum reproducibility." },
+              {
+                tag: "v1",
+                label: "Floating major",
+                desc: "Latest v1.x release. Moves forward with non-breaking changes.",
+              },
+              {
+                tag: "v1.2",
+                label: "Floating minor",
+                desc: "Latest v1.2.x patch. Bug fixes only inside this minor line.",
+              },
+              {
+                tag: "v1.2.3",
+                label: "Immutable",
+                desc: "Exact point-in-time release. Never moves. Maximum reproducibility.",
+              },
             ].map((v) => (
               <div
                 key={v.tag}
@@ -425,9 +499,8 @@ export function Landing() {
               <span className="font-mono">elpic/templates</span>
             </h2>
             <p className="mt-3 text-muted-foreground">
-              Blueprint-rendered templates for Dockerfiles and GitHub Actions
-              workflows. Declare versions once, render every file, and detect
-              drift automatically in CI.
+              Blueprint-rendered templates for Dockerfiles and GitHub Actions workflows. Declare
+              versions once, render every file, and detect drift automatically in CI.
             </p>
             <a
               href="https://templates.getbp.dev/"
@@ -442,17 +515,15 @@ export function Landing() {
         </div>
       </section>
 
-
       {/* CTA */}
       <section className="border-t border-border/60">
-
         <div className="mx-auto max-w-4xl px-6 py-24 text-center">
           <h2 className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
             Ship pipelines, not boilerplate.
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
-            Open the repo, copy a single <span className="font-mono text-foreground">uses:</span> line,
-            and your workflow is wired up.
+            Open the repo, copy a single <span className="font-mono text-foreground">uses:</span>{" "}
+            line, and your workflow is wired up.
           </p>
           <a
             href={REPO}
@@ -470,14 +541,19 @@ export function Landing() {
       <footer className="border-t border-border/60">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-6 py-8 text-sm text-muted-foreground sm:flex-row">
           <p className="font-mono">elpic/actions · MIT licensed</p>
-          <a
-            href={REPO}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
-          >
-            github.com/elpic/actions <ArrowRight className="h-3.5 w-3.5" />
-          </a>
+          <div className="flex flex-wrap items-center justify-center gap-5">
+            <a href={`${BASE_PATH}/guides/`} className="transition-colors hover:text-foreground">
+              Guides
+            </a>
+            <a
+              href={REPO}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
+            >
+              github.com/elpic/actions <ArrowRight className="h-3.5 w-3.5" />
+            </a>
+          </div>
         </div>
       </footer>
     </div>

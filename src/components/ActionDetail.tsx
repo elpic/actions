@@ -8,6 +8,7 @@ import {
   type ActionDef,
   type ActionInput,
 } from "@/lib/actions-data";
+import { actionFaq } from "@/lib/action-faq";
 
 /** True when rendered by the static GitHub Pages bundle (no router present). */
 function isStatic() {
@@ -60,6 +61,7 @@ function neighbors(slug: string): { prev?: ActionDef; next?: ActionDef } {
 export function ActionDetail({ action }: { action: ActionDef }) {
   const { prev, next } = neighbors(action.slug);
   const ref = `elpic/actions/${action.path}@v2`;
+  const faq = actionFaq(action);
 
   const exampleInputs = action.inputs.filter((i: ActionInput) => i.required).slice(0, 3);
   const usageYaml = [
@@ -71,7 +73,9 @@ export function ActionDetail({ action }: { action: ActionDef }) {
     ...(exampleInputs.length
       ? [
           "        with:",
-          ...exampleInputs.map((i: ActionInput) => `          ${i.name}: ${i.default ?? "<value>"}`),
+          ...exampleInputs.map(
+            (i: ActionInput) => `          ${i.name}: ${i.default ?? "<value>"}`,
+          ),
         ]
       : []),
   ].join("\n");
@@ -166,7 +170,9 @@ export function ActionDetail({ action }: { action: ActionDef }) {
                     >
                       <td className="px-4 py-3">
                         <div className="font-mono text-foreground">{input.name}</div>
-                        <div className="mt-1 text-xs text-muted-foreground">{input.description}</div>
+                        <div className="mt-1 text-xs text-muted-foreground">
+                          {input.description}
+                        </div>
                       </td>
                       <td className="px-4 py-3">
                         {input.required ? (
@@ -192,6 +198,19 @@ export function ActionDetail({ action }: { action: ActionDef }) {
               </table>
             </div>
           )}
+        </section>
+
+        {/* FAQ */}
+        <section className="mt-12">
+          <h2 className="text-sm font-mono uppercase tracking-widest text-primary">/ faq</h2>
+          <div className="mt-3 space-y-3">
+            {faq.map((item) => (
+              <div key={item.q} className="rounded-xl border border-border bg-card p-5">
+                <h3 className="text-sm font-medium text-foreground">{item.q}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{item.a}</p>
+              </div>
+            ))}
+          </div>
         </section>
 
         {/* Links */}
