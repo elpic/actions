@@ -1,5 +1,5 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://elpic.github.io/actions/sitemap.xml
-# LLM documentation: https://elpic.github.io/actions/llms.txt
+Sitemap: https://actions.getbp.dev/sitemap.xml
+# LLM documentation: https://actions.getbp.dev/llms.txt

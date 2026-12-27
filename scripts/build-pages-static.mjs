@@ -21,7 +21,7 @@ import { fileURLToPath } from "node:url";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
 const OUT = join(ROOT, "dist", "pages");
-const SITE_URL = (process.env.VITE_SITE_URL || process.env.SITE_URL || "https://elpic.github.io/actions").replace(/\/$/, "");
+const SITE_URL = (process.env.VITE_SITE_URL || process.env.SITE_URL || "https://actions.getbp.dev").replace(/\/$/, "");
 
 const shellPath = join(OUT, "index.html");
 if (!existsSync(shellPath)) {
