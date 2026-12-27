@@ -35,6 +35,71 @@ const shell = readFileSync(shellPath, "utf8");
 const esc = (s) =>
   String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+const jsonLd = (obj) =>
+  `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, "\\u003c")}</script>`;
+
+function actionJsonLd(action, url) {
+  const title = `${action.name} - elpic/actions`;
+  const desc = action.description || `The ${action.name} composite GitHub Action from elpic/actions.`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        headline: title,
+        description: desc,
+        url,
+        mainEntityOfPage: url,
+        isPartOf: { "@type": "WebSite", name: "elpic/actions", url: SITE_URL },
+        about: {
+          "@type": "SoftwareSourceCode",
+          name: action.name,
+          description: desc,
+          codeRepository: "https://github.com/elpic/actions",
+          programmingLanguage: "YAML",
+          applicationCategory: "DeveloperApplication",
+          operatingSystem: "GitHub Actions",
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+          { "@type": "ListItem", position: 2, name: action.category, item: `${SITE_URL}/#categories` },
+          { "@type": "ListItem", position: 3, name: action.name, item: url },
+        ],
+      },
+    ],
+  };
+}
+
+function siteJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        name: "elpic/actions",
+        url: `${SITE_URL}/`,
+        description:
+          "A curated collection of composite GitHub Actions for integration, delivery, and repo utilities.",
+        publisher: { "@type": "Organization", name: "elpic", url: "https://github.com/elpic" },
+      },
+      {
+        "@type": "ItemList",
+        name: "elpic/actions actions",
+        numberOfItems: actions.length,
+        itemListElement: actions.map((a, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          url: `${SITE_URL}/actions/${a.slug}/`,
+          name: a.name,
+        })),
+      },
+    ],
+  };
+}
+
 function pageFor(action) {
   const title = `${action.name} - elpic/actions`;
   const desc = action.description || `The ${action.name} composite GitHub Action from elpic/actions.`;
@@ -64,7 +129,8 @@ function pageFor(action) {
       /(<meta\s+name="twitter:description"\s+content=")[\s\S]*?(")/,
       `$1${esc(desc)}$2`,
     )
-    .replace(/(<link\s+rel="canonical"\s+href=")[\s\S]*?(")/, `$1${esc(url)}$2`);
+    .replace(/(<link\s+rel="canonical"\s+href=")[\s\S]*?(")/, `$1${esc(url)}$2`)
+    .replace("</head>", `${jsonLd(actionJsonLd(action, url))}</head>`);
 }
 
 for (const action of actions) {
@@ -77,7 +143,8 @@ for (const action of actions) {
 const homeUrl = `${SITE_URL}/`;
 const home = shell
   .replace(/(<meta\s+property="og:url"\s+content=")[\s\S]*?(")/, `$1${esc(homeUrl)}$2`)
-  .replace(/(<link\s+rel="canonical"\s+href=")[\s\S]*?(")/, `$1${esc(homeUrl)}$2`);
+  .replace(/(<link\s+rel="canonical"\s+href=")[\s\S]*?(")/, `$1${esc(homeUrl)}$2`)
+  .replace("</head>", `${jsonLd(siteJsonLd())}</head>`);
 writeFileSync(shellPath, home);
 
 const entries = [
@@ -146,7 +213,7 @@ const llms = [
   "",
   "- [GitHub repository](https://github.com/elpic/actions): Source for every action, release tags, and examples.",
   "- [Releases](https://github.com/elpic/actions/releases): Versioned releases.",
-  "- [Templates](https://elpic.github.io/templates/): Blueprint templates that wire these actions into CI/CD workflows.",
+  "- [Templates](https://templates.getbp.dev/): Blueprint templates that wire these actions into CI/CD workflows.",
   `- [Full documentation for LLMs](${SITE_URL}/llms-full.txt): Every action's inputs and usage snippet in one Markdown file.`,
   "",
 ].join("\n");

@@ -430,7 +430,7 @@ export function Landing() {
               drift automatically in CI.
             </p>
             <a
-              href="https://elpic.github.io/templates/"
+              href="https://templates.getbp.dev/"
               target="_blank"
               rel="noreferrer"
               className="mt-6 inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-all hover:glow-primary"
