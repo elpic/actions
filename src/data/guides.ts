@@ -190,7 +190,7 @@ jobs:
         note: "Source for every action, release tags, and examples.",
       },
     ],
-    relatedGuides: ["python-ci", "docker-publish"],
+    relatedGuides: ["python-ci", "node-ci", "docker-publish"],
   },
   {
     slug: "python-ci",
@@ -354,7 +354,184 @@ run = "bandit -r src && safety check"`,
         note: "Source for every action and release tag.",
       },
     ],
-    relatedGuides: ["go-ci", "docker-publish"],
+    relatedGuides: ["go-ci", "node-ci", "docker-publish"],
+  },
+  {
+    slug: "node-ci",
+    title: "Node.js CI with GitHub Actions: test, lint, build, and audit",
+    metaTitle: "Node.js CI with GitHub Actions — test, lint, build guide",
+    description:
+      "Set up Node.js or TypeScript CI with reusable GitHub Actions for Vitest coverage, ESLint and Prettier, build artifacts, integration tests, and npm audit.",
+    intro:
+      "A complete Node.js pull-request workflow built from elpic/actions integration steps. Use it for JavaScript or TypeScript projects that run npm scripts, with tests, lint, build, integration tests, and security loosely coupled as separate jobs.",
+    updated: "2026-12-29",
+    sections: [
+      {
+        heading: "A complete Node.js pull request workflow",
+        paragraphs: [
+          "The workflow runs five jobs on every pull request: test, lint, build, integration, and security. Each step is a composite action that checks out the repository and sets up its tooling internally.",
+          "The examples use setup: node with Node.js 22, which runs your npm scripts on the runner. If your repository uses mise, just, or plain bash tasks, switch the setup input and task names to match your project.",
+        ],
+        code: {
+          label: ".github/workflows/integration.yml",
+          content: `name: Integration
+on:
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: \${{ github.workflow }}-\${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: elpic/actions/integration/node/test@v2
+        with:
+          setup: node
+          node-version: "22"
+
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: elpic/actions/integration/node/lint@v2
+        with:
+          setup: node
+          node-version: "22"
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: elpic/actions/integration/node/build@v2
+        with:
+          setup: node
+          node-version: "22"
+
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: [test, lint, build]
+    steps:
+      - uses: elpic/actions/integration/node/integration-tests@v2
+        with:
+          setup: node
+          node-version: "22"
+          app-name: myapp
+
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: elpic/actions/integration/node/security@v2
+        with:
+          setup: node
+          node-version: "22"`,
+        },
+      },
+      {
+        heading: "Configure scripts and coverage",
+        paragraphs: [
+          "Node Test runs test-coverage-task (default test:coverage) and reads coverage/lcov.info, then compares the result with the main branch. A typical Vitest setup with coverage configured is all it takes.",
+          "Node Lint delegates to your lint task (ESLint plus Prettier by default), Node Security runs your security task (npm audit by default), and Node Build runs your build task. Override the task names and Node version through the action inputs.",
+        ],
+        code: {
+          label: "package.json scripts",
+          content: `{
+  "scripts": {
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint . && prettier --check .",
+    "build": "tsc && vite build",
+    "test:integration": "vitest run tests/integration",
+    "security": "npm audit --audit-level=high"
+  }
+}`,
+        },
+      },
+      {
+        heading: "Pass environment variables to integration tests",
+        paragraphs: [
+          "Node Integration Tests accepts an env input with one KEY=VALUE pair per line, just like the Python integration action. Pair it with a service container or a local SQLite database for API tests.",
+        ],
+        code: {
+          label: "integration job",
+          content: `integration:
+  runs-on: ubuntu-latest
+  steps:
+    - uses: elpic/actions/integration/node/integration-tests@v2
+      with:
+        setup: node
+        node-version: "22"
+        app-name: myapp
+        integration-task: test:integration
+        env: |
+          NODE_ENV=test
+          DATABASE_URL=file:./test.db`,
+        },
+      },
+      {
+        heading: "Generate the workflow with Blueprint",
+        paragraphs: [
+          "The Node Integration template on templates.getbp.dev renders this same five-job workflow from a setup.bp blueprint, so task names and the actions version live in one place.",
+        ],
+        code: {
+          label: "terminal",
+          content: `blueprint render setup.bp \\
+  --template @github:elpic/templates@main:actions/github/integration/node \\
+  --output .github/workflows \\
+  --var APP_NAME=myapp`,
+        },
+        after: [
+          "Update setup.bp and re-render when your task names change; blueprint check in CI catches drift between the blueprint and the committed workflow.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "Do I need actions/checkout before these steps?",
+        a: "No. Each elpic/actions composite action checks out the repository and sets up its tooling internally.",
+      },
+      {
+        q: "Which coverage file does Node Test read?",
+        a: "Configure test-coverage-task (default test:coverage) to emit coverage/lcov.info, for example with Vitest coverage enabled. The action compares it against the main branch when coverage is available.",
+      },
+      {
+        q: "Can I use pnpm, yarn, or Bun instead of npm?",
+        a: "The setup: node option runs npm scripts and uses npm's artifact conventions. For other package managers, use setup: bash, mise, or just with task names that call your package manager directly.",
+      },
+      {
+        q: "How do I pin a specific Node.js version?",
+        a: "Set node-version in each step's inputs, for example 22, and keep it aligned with the Node version your blueprint or setup.bp declares.",
+      },
+    ],
+    actionSlugs: [
+      "integration-node-test",
+      "integration-node-lint",
+      "integration-node-build",
+      "integration-node-integration-tests",
+      "integration-node-security",
+    ],
+    resources: [
+      {
+        label: "Node Integration workflow template",
+        href: "https://templates.getbp.dev/templates/actions-github-integration-node",
+        note: "Blueprint template for the PR integration workflow.",
+      },
+      {
+        label: "elpic/actions repository",
+        href: "https://github.com/elpic/actions",
+        note: "Source for every action and release tag.",
+      },
+    ],
+    relatedGuides: ["go-ci", "python-ci", "docker-publish"],
   },
   {
     slug: "docker-publish",
@@ -489,7 +666,7 @@ jobs:
         note: "Source for every action and release tag.",
       },
     ],
-    relatedGuides: ["go-ci", "python-ci"],
+    relatedGuides: ["go-ci", "python-ci", "node-ci"],
   },
 ];
 

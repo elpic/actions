@@ -57,3 +57,5 @@ export function renderGuide(slug: string): string {
 
 export { GUIDES } from "./data/guides";
 export { actionFaq } from "./lib/action-faq";
+
+export { actionSeoTitle, actionSeoDescription } from "./lib/actions-seo";
