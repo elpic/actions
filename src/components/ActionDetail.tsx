@@ -9,6 +9,7 @@ import {
   type ActionInput,
 } from "@/lib/actions-data";
 import { actionFaq } from "@/lib/action-faq";
+import { actionCategoryIntent } from "@/lib/actions-seo";
 
 /** True when rendered by the static GitHub Pages bundle (no router present). */
 function isStatic() {
@@ -128,6 +129,29 @@ export function ActionDetail({ action }: { action: ActionDef }) {
         <div className="mt-4 flex items-center gap-2 font-mono text-sm text-muted-foreground">
           <span className="rounded bg-secondary px-2 py-1 text-foreground">{ref}</span>
         </div>
+
+        {/* Overview */}
+        <section className="mt-10">
+          <h2 className="text-sm font-mono uppercase tracking-widest text-primary">/ overview</h2>
+          <p className="mt-3 leading-relaxed text-foreground/85">
+            {action.name} is a composite GitHub Action in the {action.category}
+            {action.subcategory ? ` / ${action.subcategory}` : ""} category. Reference it once with{" "}
+            <span className="font-mono text-sm text-foreground">{ref}</span>; the action checks out
+            the repository, prepares its own tooling, and runs the steps bundled in{" "}
+            <span className="font-mono text-sm text-foreground">{action.path}</span>.
+          </p>
+          <p className="mt-3 leading-relaxed text-foreground/85">
+            {actionCategoryIntent(action)}{" "}
+            {action.inputs.length
+              ? `It accepts ${action.inputs.length} input${action.inputs.length === 1 ? "" : "s"} (${action.inputs
+                  .slice(0, 4)
+                  .map((i) => i.name)
+                  .join(
+                    ", ",
+                  )}${action.inputs.length > 4 ? ", …" : ""}); optional inputs use the defaults listed below.`
+              : "It takes no inputs, so one uses line is enough."}
+          </p>
+        </section>
 
         {/* Usage */}
         <section className="mt-10">

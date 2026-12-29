@@ -40,8 +40,16 @@ if (!existsSync(ssrPath)) {
   console.error(`ERROR: ${ssrPath} not found. Run vite build --config vite.ssr.config.ts first.`);
   process.exit(1);
 }
-const { renderHome, renderAction, renderGuide, renderGuidesIndex, GUIDES, actionFaq } =
-  await import(pathToFileURL(ssrPath).href);
+const {
+  renderHome,
+  renderAction,
+  renderGuide,
+  renderGuidesIndex,
+  GUIDES,
+  actionFaq,
+  actionSeoTitle,
+  actionSeoDescription,
+} = await import(pathToFileURL(ssrPath).href);
 
 const esc = (s) =>
   String(s)
@@ -54,9 +62,8 @@ const jsonLd = (obj) =>
   `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, "\\u003c")}</script>`;
 
 function actionJsonLd(action, url) {
-  const title = `${action.name} - elpic/actions`;
-  const desc =
-    action.description || `The ${action.name} composite GitHub Action from elpic/actions.`;
+  const title = actionSeoTitle(action);
+  const desc = actionSeoDescription(action);
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -145,7 +152,7 @@ function guidesIndexJsonLd() {
         name: "GitHub Actions guides",
         url: `${SITE_URL}/guides/`,
         description:
-          "End-to-end GitHub Actions guides for Go CI, Python CI, and Docker image publishing with elpic/actions.",
+          "End-to-end GitHub Actions guides for Go CI, Node.js CI, Python CI, and Docker image publishing with elpic/actions.",
         isPartOf: { "@type": "WebSite", name: "elpic/actions", url: `${SITE_URL}/` },
       },
       {
@@ -189,7 +196,7 @@ function guidesIndexPage() {
   const url = `${SITE_URL}/guides/`;
   const title = "GitHub Actions guides — elpic/actions";
   const description =
-    "End-to-end GitHub Actions guides: Go CI, Python CI, and Docker image publishing with reusable elpic/actions composite steps.";
+    "End-to-end GitHub Actions guides: Go CI, Node.js CI, Python CI, and Docker image publishing with reusable elpic/actions composite steps.";
   return shell
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`)
     .replace(/(<meta\s+name="description"\s+content=")[\s\S]*?(")/, `$1${esc(description)}$2`)
@@ -238,9 +245,8 @@ function siteJsonLd() {
 }
 
 function pageFor(action) {
-  const title = `${action.name} - elpic/actions`;
-  const desc =
-    action.description || `The ${action.name} composite GitHub Action from elpic/actions.`;
+  const title = actionSeoTitle(action);
+  const desc = actionSeoDescription(action);
   const url = `${SITE_URL}/actions/${action.slug}/`;
 
   return shell
@@ -294,12 +300,13 @@ const entries = [
     priority: "0.7",
   })),
 ];
+const lastmod = new Date().toISOString().slice(0, 10);
 const sitemap =
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
   entries
     .map(
       (e) =>
-        `  <url>\n    <loc>${SITE_URL}${e.path}</loc>\n    <changefreq>${e.changefreq}</changefreq>\n    <priority>${e.priority}</priority>\n  </url>`,
+        `  <url>\n    <loc>${SITE_URL}${e.path}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${e.changefreq}</changefreq>\n    <priority>${e.priority}</priority>\n  </url>`,
     )
     .join("\n") +
   `\n</urlset>\n`;

@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { ActionDetail } from "@/components/ActionDetail";
 import { SITE_URL, getAction, type ActionDef } from "@/lib/actions-data";
+import { actionSeoDescription, actionSeoTitle } from "@/lib/actions-seo";
 
 export const Route = createFileRoute("/actions/$slug")({
   loader: ({ params }) => {
@@ -12,8 +13,8 @@ export const Route = createFileRoute("/actions/$slug")({
   head: ({ loaderData }) => {
     const a = loaderData?.action;
     if (!a) return {};
-    const title = `${a.name} - elpic/actions`;
-    const desc = a.description;
+    const title = actionSeoTitle(a);
+    const desc = actionSeoDescription(a);
     const url = `${SITE_URL}/actions/${a.slug}`;
     return {
       meta: [

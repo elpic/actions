@@ -350,7 +350,7 @@ export function Landing() {
             </a>
           </div>
 
-          <div className="mt-10 grid gap-4 md:grid-cols-3">
+          <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             {GUIDES.map((guide) => (
               <a
                 key={guide.slug}
@@ -453,7 +453,7 @@ export function Landing() {
           <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
             Pin to the precision you need.
           </h2>
-          <div className="mt-10 grid gap-4 md:grid-cols-3">
+          <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             {[
               {
                 tag: "v1",
