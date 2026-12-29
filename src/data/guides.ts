@@ -538,7 +538,7 @@ jobs:
     title: "Build and push Docker images with reusable GitHub Actions",
     metaTitle: "Docker build and push with reusable GitHub Actions",
     description:
-      "Automate Docker builds, OCI image tags, and registry pushes with reusable GitHub Actions: login, Buildx caching, version tags, and optional Blueprint Dockerfiles.",
+      "Automate Docker builds, OCI image tags, and registry pushes with reusable GitHub Actions: login, Buildx caching, version tags, and Blueprint Dockerfiles.",
     intro:
       "Docker Publish builds a Dockerfile, generates OCI-compliant tags, and pushes the image to your registry. It replaces the usual copy-pasted docker/build-push-action block with one composite step.",
     updated: "2026-12-27",
